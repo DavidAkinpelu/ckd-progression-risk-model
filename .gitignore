@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data — never commit raw EHR or generated cohorts
+data/raw/
+data/interim/
+data/processed/
+*.csv
+*.parquet
+*.zip
+
+# MLflow / artifacts
+mlruns/
+mlartifacts/
+artifacts/
+
+# Synthea
+synthea/
+synthea-with-dependencies.jar
+output/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
