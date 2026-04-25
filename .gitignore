@@ -17,6 +17,7 @@ data/processed/
 # MLflow / artifacts
 mlruns/
 mlartifacts/
+mlflow.db
 artifacts/
 
 # Synthea
