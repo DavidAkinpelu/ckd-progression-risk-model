@@ -6,10 +6,8 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Data — never commit raw EHR or generated cohorts
-data/raw/
-data/interim/
-data/processed/
+# Data — never commit raw EHR, generated cohorts, or audit logs
+data/
 *.csv
 *.parquet
 *.zip
@@ -30,3 +28,7 @@ output/
 .vscode/
 .idea/
 *.swp
+
+# Personal / not-for-publication
+PROJECT_2_CKD_Risk_Model.md
+docs/

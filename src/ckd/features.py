@@ -2,7 +2,7 @@
 
 All features are computed at or before the index date (no look-ahead).
 """
-from dataclasses import dataclass
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -75,6 +75,37 @@ def _comorbidities(conditions: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFra
     return out
 
 
+CCI_COMORBIDITY_WEIGHTS = (
+    ("cm_heart_failure", 1),
+    ("cm_cad", 1),
+    ("cm_stroke", 1),
+    ("cm_copd", 1),
+    ("cm_diabetes", 1),
+    ("cm_diabetic_nephropathy", 2),
+)
+CCI_BASELINE = 2
+
+
+def _charlson_index(feats: pd.DataFrame) -> pd.Series:
+    """Charlson Comorbidity Index restricted to features available in this cohort.
+
+    Baseline +2 reflects moderate-to-severe renal disease (every cohort patient
+    is Stage-3 CKD). Diabetic nephropathy gets weight 2 (diabetes with end-organ
+    damage). Age weights follow the age-adjusted CCI: 50–59:+1, 60–69:+2,
+    70–79:+3, 80+:+4.
+    """
+    score = pd.Series(CCI_BASELINE, index=feats.index, dtype="int64")
+    for col, weight in CCI_COMORBIDITY_WEIGHTS:
+        if col in feats.columns:
+            score = score + feats[col].fillna(0).astype(int) * weight
+    age = feats["age"].fillna(0).to_numpy()
+    age_weight = np.where(
+        age >= 80, 4,
+        np.where(age >= 70, 3, np.where(age >= 60, 2, np.where(age >= 50, 1, 0))),
+    )
+    return score + pd.Series(age_weight, index=feats.index, dtype="int64")
+
+
 def _medications(meds: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFrame:
     j = meds.merge(cohort[["id", "index_date"]], left_on="patient", right_on="id", how="inner")
     j["start_delta"] = (j["start"] - j["index_date"]).dt.days
@@ -114,13 +145,12 @@ def build_features(synthea_csv_dir: str | Path, cohort: pd.DataFrame) -> pd.Data
     feats = feats.merge(_egfr_dynamics(obs, cohort), on="id", how="left")
     feats = feats.merge(_comorbidities(cond, cohort), on="id", how="left")
     feats = feats.merge(_medications(meds, cohort), on="id", how="left")
+    feats["cm_charlson_score"] = _charlson_index(feats)
 
     return feats
 
 
 def main() -> None:
-    import argparse
-
     parser = argparse.ArgumentParser()
     parser.add_argument("--synthea-csv", required=True)
     parser.add_argument("--cohort", required=True, help="Parquet from ckd.cohort")

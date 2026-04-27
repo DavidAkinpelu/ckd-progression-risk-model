@@ -1,0 +1,201 @@
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #1f2933;
+  --muted: #647488;
+  --accent: #2f54eb;
+  --low: #2f9e44;
+  --moderate: #f08c00;
+  --high: #c92a2a;
+  --border: #dde2eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+header h1 { margin: 0; font-size: 1.25rem; }
+.version { color: var(--muted); font-size: 0.85rem; font-family: monospace; }
+
+main {
+  max-width: 960px;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; }
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 1.5rem;
+}
+
+form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1rem;
+}
+
+legend {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+  grid-column: 1 / -1;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+input[type="number"], select, textarea {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+
+textarea { grid-column: 1 / -1; resize: vertical; }
+
+label > input[type="checkbox"] { margin-right: 0.5rem; }
+
+.full-span { grid-column: 1 / -1; }
+
+.field-help {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.checklist {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem 0.75rem;
+}
+
+.option {
+  flex-direction: row;
+  align-items: center;
+  color: var(--ink);
+}
+
+.option > input[type="checkbox"] { margin: 0; }
+
+code {
+  background: #eef2ff;
+  border-radius: 4px;
+  padding: 0.08rem 0.3rem;
+  font-size: 0.9em;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  padding: 0.6rem 1.1rem;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { filter: brightness(0.92); }
+
+.spinner { display: none; color: var(--muted); margin-left: 0.6rem; }
+.htmx-request .spinner { display: inline; }
+
+#result:empty::before {
+  content: "Submit the form to get a risk assessment.";
+  color: var(--muted);
+  display: block;
+  padding: 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.risk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.risk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+.risk-label { font-weight: 700; font-size: 1.1rem; }
+.risk-score { font-family: monospace; font-size: 1.5rem; }
+
+.risk-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.risk-fill { height: 100%; transition: width 0.3s; }
+
+.risk-low { border-left: 4px solid var(--low); }
+.risk-low .risk-fill { background: var(--low); }
+.risk-low .risk-label { color: var(--low); }
+
+.risk-moderate { border-left: 4px solid var(--moderate); }
+.risk-moderate .risk-fill { background: var(--moderate); }
+.risk-moderate .risk-label { color: var(--moderate); }
+
+.risk-high { border-left: 4px solid var(--high); }
+.risk-high .risk-fill { background: var(--high); }
+.risk-high .risk-label { color: var(--high); }
+
+.recommendation { font-style: italic; margin: 0.5rem 0 1rem; }
+
+.factors { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.factors th, .factors td { padding: 0.35rem 0.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+.factors th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+.shap-pos { color: var(--high); font-family: monospace; }
+.shap-neg { color: var(--low); font-family: monospace; }
+
+.model-note { color: var(--muted); display: block; margin-top: 0.7rem; }
+.error { background: #fff4f4; color: var(--high); padding: 0.6rem; border-radius: 4px; }

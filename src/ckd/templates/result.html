@@ -1,0 +1,33 @@
+<div class="risk-card risk-{{ result.risk_category|lower }}">
+  <div class="risk-header">
+    <span class="risk-label">{{ result.risk_category }} risk</span>
+    <span class="risk-score">{{ score_pct }}%</span>
+  </div>
+  <div class="risk-bar">
+    <div class="risk-fill" style="width: {{ score_pct }}%"></div>
+  </div>
+  <p class="risk-ci">95% CI: {{ "%.1f"|format(ci_lo_pct) }}% – {{ "%.1f"|format(ci_hi_pct) }}%</p>
+
+  {% if result.risk_category == "High" %}
+    <p class="recommendation">Consider nephrology referral and aggressive risk-factor management.</p>
+  {% elif result.risk_category == "Moderate" %}
+    <p class="recommendation">Optimize medical management; recheck eGFR in 3 months.</p>
+  {% else %}
+    <p class="recommendation">Continue routine monitoring; recheck eGFR in 6–12 months.</p>
+  {% endif %}
+
+  <h3>Top contributing factors</h3>
+  <table class="factors">
+    <thead><tr><th>Feature</th><th>Value</th><th>Contribution</th></tr></thead>
+    <tbody>
+    {% for f in result.top_factors %}
+      <tr>
+        <td>{{ f.feature }}</td>
+        <td>{{ "%.2f"|format(f.value) if f.value is not none else "—" }}</td>
+        <td class="{{ 'shap-pos' if f.shap > 0 else 'shap-neg' }}">{{ "%+.3f"|format(f.shap) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <small class="model-note">Model: {{ result.model_version }}. Positive contributions push risk up.</small>
+</div>

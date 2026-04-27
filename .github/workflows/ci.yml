@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[fairness,serve,monitor,dev]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Run tests
+        env:
+          CKD_ENABLE_PRESIDIO: "0"
+        run: pytest -q tests/test_service_contract.py tests/test_pipeline_artifacts.py

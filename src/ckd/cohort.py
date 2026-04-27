@@ -14,6 +14,7 @@ Progression label (positive class):
     - Kidney transplant awaiting/history (698306007 / 161665007)
     - Any eGFR observation < 30
 """
+import argparse
 from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
@@ -40,11 +41,51 @@ def _age_years(birthdate: pd.Series, ref_date: pd.Series) -> pd.Series:
     return ((ref_date - birthdate).dt.days / 365.25).astype(float)
 
 
+def _insurance_type(encounters: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFrame:
+    base = cohort[["id"]].copy()
+    if encounters.empty:
+        base["insurance_type"] = "unknown"
+        return base
+
+    joined = encounters.drop(columns=["id"], errors="ignore").merge(
+        cohort[["id", "index_date"]],
+        left_on="patient",
+        right_on="id",
+        how="inner",
+    )
+    if "start" in joined.columns:
+        joined = joined[joined["start"] <= joined["index_date"]]
+    if joined.empty:
+        base["insurance_type"] = "unknown"
+        return base
+
+    sort_col = "start" if "start" in joined.columns else "index_date"
+    latest = joined.sort_values(sort_col).groupby("id", as_index=False).tail(1).copy()
+
+    if "payer_coverage" in latest.columns:
+        coverage = pd.to_numeric(latest["payer_coverage"], errors="coerce")
+        latest["insurance_type"] = np.where(
+            coverage > 0,
+            "insured",
+            np.where(coverage == 0, "self_pay_or_uninsured", "unknown"),
+        )
+    elif "payer" in latest.columns:
+        payer = latest["payer"].astype("string").fillna("unknown").str.strip()
+        latest["insurance_type"] = payer.where(payer.ne(""), "unknown")
+    else:
+        latest["insurance_type"] = "unknown"
+
+    return base.merge(latest[["id", "insurance_type"]], on="id", how="left").fillna(
+        {"insurance_type": "unknown"}
+    )
+
+
 def build_cohort(synthea_csv_dir: str | Path) -> CohortResult:
     tables = load_synthea(synthea_csv_dir)
     patients = tables["patients"]
     conditions = tables["conditions"]
     observations = tables["observations"]
+    encounters = tables["encounters"]
 
     n_screened = len(patients)
 
@@ -113,10 +154,21 @@ def build_cohort(synthea_csv_dir: str | Path) -> CohortResult:
 
     progressed = set(cond_prog_pts) | set(egfr_prog_pts)
     coh["progressed"] = coh["id"].isin(progressed).astype(int)
+    coh = coh.merge(_insurance_type(encounters, coh), on="id", how="left")
 
     coh = coh[
-        ["id", "index_date", "age", "gender", "race", "ethnicity",
-         "followup_days", "died_during_followup", "progressed"]
+        [
+            "id",
+            "index_date",
+            "age",
+            "gender",
+            "race",
+            "ethnicity",
+            "insurance_type",
+            "followup_days",
+            "died_during_followup",
+            "progressed",
+        ]
     ].reset_index(drop=True)
 
     return CohortResult(
@@ -130,8 +182,6 @@ def build_cohort(synthea_csv_dir: str | Path) -> CohortResult:
 
 
 def main() -> None:
-    import argparse
-
     parser = argparse.ArgumentParser()
     parser.add_argument("--synthea-csv", required=True, help="Path to Synthea CSV output dir")
     parser.add_argument("--out", required=True, help="Output parquet path")

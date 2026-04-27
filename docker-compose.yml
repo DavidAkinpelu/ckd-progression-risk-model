@@ -1,0 +1,21 @@
+services:
+  ckd-service:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+    command: ["ckd-serve"]
+
+  ckd-monitor:
+    build: .
+    profiles: ["monitoring"]
+    env_file:
+      - .env
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+    command: ["ckd-monitor-workflow"]

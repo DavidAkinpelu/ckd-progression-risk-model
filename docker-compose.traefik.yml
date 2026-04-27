@@ -1,0 +1,16 @@
+services:
+  ckd-service:
+    ports: []
+    networks:
+      - default
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.ckd-api.rule=Host(`api.akinpelu.dev`)
+      - traefik.http.routers.ckd-api.entrypoints=web
+      - traefik.http.services.ckd-api.loadbalancer.server.port=8000
+
+networks:
+  traefik:
+    external: true

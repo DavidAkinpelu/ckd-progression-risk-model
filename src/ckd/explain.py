@@ -4,6 +4,7 @@ Uses an uncalibrated HistGradientBoosting model fit on the same features for
 TreeExplainer compatibility. The calibrated model only changes the score
 mapping, not feature attribution ordering, so this is sound for interpretation.
 """
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -15,13 +16,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from ckd.train import NON_FEATURE_COLS, RANDOM_STATE, _split_features
+from ckd.train import RANDOM_STATE, _split_features
 
 
 def explain(features_path: str, artifacts_dir: str, top_n: int = 20) -> pd.DataFrame:
     df = pd.read_parquet(features_path)
     X, y = _split_features(df)
-    X = X.astype("float64")  # SHAP TreeExplainer rejects pandas nullable dtypes
+    X = X.astype("float64")
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, stratify=y, random_state=RANDOM_STATE
@@ -49,10 +50,8 @@ def explain(features_path: str, artifacts_dir: str, top_n: int = 20) -> pd.DataF
 
     if shap_values.values.ndim == 3:
         sv = shap_values.values[..., 1]
-        base = shap_values.base_values[..., 1] if shap_values.base_values.ndim > 1 else shap_values.base_values
     else:
         sv = shap_values.values
-        base = shap_values.base_values
 
     importance = pd.DataFrame(
         {"feature": X_test.columns, "mean_abs_shap": np.abs(sv).mean(axis=0)}
@@ -80,8 +79,6 @@ def explain(features_path: str, artifacts_dir: str, top_n: int = 20) -> pd.DataF
 
 
 def main() -> None:
-    import argparse
-
     parser = argparse.ArgumentParser()
     parser.add_argument("--features", required=True)
     parser.add_argument("--artifacts", default="artifacts")

@@ -14,11 +14,26 @@ dependencies = [
   "pyarrow>=17",
 ]
 
+[project.scripts]
+ckd-serve = "ckd.serve:main"
+ckd-monitor = "ckd.monitor:main"
+ckd-monitor-workflow = "ckd.monitoring_workflow:main"
+ckd-eda = "ckd.eda:main"
+ckd-mitigate = "ckd.fairness:mitigate_main"
+
 [project.optional-dependencies]
 fairness = ["fairlearn>=0.11", "aequitas>=1.0"]
-serve = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.8"]
+serve = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.8",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+  "presidio-analyzer>=2.2",
+  "presidio-anonymizer>=2.2",
+  "joblib>=1.4",
+]
 monitor = ["evidently>=0.4"]
-dashboard = ["streamlit>=1.38", "plotly>=5.24"]
 dev = ["pytest>=8", "ruff>=0.6", "ipykernel>=6.29"]
 
 [build-system]
@@ -27,6 +42,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ckd = ["templates/*.html", "static/*.css", "static/*.js"]
 
 [tool.ruff]
 line-length = 100
